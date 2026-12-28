@@ -109,12 +109,6 @@ function ProductRow({ product, index, total }: ProductRowProps) {
 
           <div className="relative z-10 flex items-start justify-between">
             <div className="h-2 w-16 bg-[#ff3f32] md:h-3 md:w-24" />
-
-            <p className="text-xs font-black tracking-[0.16em]">
-              {String(index + 1).padStart(2, "0")}
-              {" / "}
-              {String(total).padStart(2, "0")}
-            </p>
           </div>
 
           <div className="relative z-10">
