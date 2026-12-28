@@ -3,8 +3,6 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 
-import './ScrambledText.css';
-
 gsap.registerPlugin(SplitText, ScrambleTextPlugin);
 
 export interface ScrambledTextProps {
@@ -88,8 +86,12 @@ const ScrambledText: React.FC<ScrambledTextProps> = ({
   }, [radius, duration, speed, scrambleChars, children]);
 
   return (
-    <div ref={rootRef} className={`text-block ${className}`} style={style}>
-      <p>{children}</p>
+    <div
+      ref={rootRef}
+      className={`[&_.char]:inline-block [&_.char]:whitespace-pre [&_.char]:will-change-contents ${className}`}
+      style={style}
+    >
+      <p className="m-0">{children}</p>
     </div>
   );
 };

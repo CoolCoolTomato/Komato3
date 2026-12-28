@@ -5,6 +5,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    --animate-glitch-before: glitch-text var(--before-duration, 2s) infinite linear alternate-reverse;
+    --animate-glitch-after: glitch-text var(--after-duration, 3s) infinite linear alternate-reverse;
+
+    @keyframes glitch-text {
+        0%, 50% { clip-path: inset(20% 0 50% 0); }
+        5%, 30%, 55%, 85% { clip-path: inset(10% 0 60% 0); }
+        10%, 35%, 60%, 90% { clip-path: inset(15% 0 55% 0); }
+        15%, 40%, 65%, 95% { clip-path: inset(25% 0 35% 0); }
+        20%, 45%, 70%, 100% { clip-path: inset(30% 0 40% 0); }
+        25%, 75% { clip-path: inset(40% 0 20% 0); }
+        80% { clip-path: inset(20% 0 50% 0); }
+    }
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;

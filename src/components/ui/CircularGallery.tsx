@@ -1,8 +1,6 @@
 import { Camera, Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl';
 import { useEffect, useRef } from 'react';
 
-import './CircularGallery.css';
-
 type GL = Renderer['gl'];
 
 function debounce(func: () => void, wait: number) {
@@ -798,7 +796,7 @@ export default function CircularGallery({
   }, [items, bend, textColor, borderRadius, font, fontUrl, scrollSpeed, scrollEase]);
   return (
     <div
-      className="circular-gallery"
+      className="h-full w-full cursor-grab overflow-hidden active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       ref={containerRef}
       tabIndex={0}
       role="region"

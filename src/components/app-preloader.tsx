@@ -31,6 +31,7 @@ const imageAssets = [
   "/LearnLang.png",
   "/MatoEditor.png",
   "/WhiteBlog.png",
+  "/TomatoSpeaking-placeholder.svg",
   "/blog.png",
   ...Array.from({ length: tomatoFrameCount }, (_, index) =>
     getTomatoFrameSrc(index + 1),

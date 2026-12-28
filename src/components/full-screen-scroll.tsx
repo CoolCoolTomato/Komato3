@@ -290,6 +290,23 @@ export function FullScreenScroll({ children }: FullScreenScrollProps) {
     }
 
     const handleWheel = (event: WheelEvent) => {
+      const nativeScroller =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>("[data-native-scroll='true']")
+          : null
+
+      if (nativeScroller) {
+        const maxScrollTop = nativeScroller.scrollHeight - nativeScroller.clientHeight
+        const canScroll =
+          (event.deltaY > 0 && nativeScroller.scrollTop < maxScrollTop - 1) ||
+          (event.deltaY < 0 && nativeScroller.scrollTop > 1)
+
+        if (canScroll) {
+          clearSnapTimeout()
+          return
+        }
+      }
+
       if (
         event.target instanceof HTMLElement &&
         event.target.closest("[data-scroll-lock='true']")
