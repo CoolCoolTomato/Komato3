@@ -25,6 +25,7 @@ let preloadProgress = {
   loaded: 0,
   failed: [] as string[],
 }
+const progressListeners = new Set<() => void>()
 
 function wait(duration: number) {
   return new Promise<void>((resolve) => {
@@ -51,7 +52,7 @@ async function preloadAsset(src: string) {
   await preloadFetchAsset(src)
 }
 
-function startPreloading(onProgress: (failedAsset?: string) => void) {
+function startPreloading() {
   if (preloadPromise) {
     return preloadPromise
   }
@@ -79,11 +80,10 @@ function startPreloading(onProgress: (failedAsset?: string) => void) {
         preloadAsset(asset)
           .catch(() => {
             preloadProgress.failed.push(asset)
-            return asset
           })
-          .then((failedAsset) => {
+          .then(() => {
             preloadProgress.loaded += 1
-            onProgress(typeof failedAsset === "string" ? failedAsset : undefined)
+            progressListeners.forEach((listener) => listener())
           })
           .finally(() => {
             active -= 1
@@ -106,9 +106,7 @@ export function HackPreloader({ children }: HackPreloaderProps) {
   }))
 
   const [displayProgress, setDisplayProgress] = useState(0)
-  const [targetProgress, setTargetProgress] = useState(0)
   const [canEnter, setCanEnter] = useState(false)
-  const [isExiting, setIsExiting] = useState(false)
   const [isOverlayVisible, setIsOverlayVisible] = useState(true)
 
   const realProgress = useMemo(() => {
@@ -118,6 +116,8 @@ export function HackPreloader({ children }: HackPreloaderProps) {
 
     return Math.round((state.loaded / state.total) * 100)
   }, [state.loaded, state.total])
+  const targetProgress = canEnter ? 100 : Math.min(realProgress, 94)
+  const isExiting = canEnter && displayProgress >= 100
 
   useEffect(() => {
     let isMounted = true
@@ -134,8 +134,10 @@ export function HackPreloader({ children }: HackPreloaderProps) {
       }))
     }
 
+    progressListeners.add(updateProgress)
+
     Promise.all([
-      startPreloading(updateProgress),
+      startPreloading(),
       wait(minimumSplashDuration),
     ]).then(() => {
       if (!isMounted) {
@@ -149,23 +151,14 @@ export function HackPreloader({ children }: HackPreloaderProps) {
         failed: [...preloadProgress.failed],
       }))
 
-      setTargetProgress(100)
       setCanEnter(true)
     })
 
     return () => {
       isMounted = false
+      progressListeners.delete(updateProgress)
     }
   }, [])
-
-  useEffect(() => {
-    if (canEnter) {
-      setTargetProgress(100)
-      return
-    }
-
-    setTargetProgress(Math.min(realProgress, 94))
-  }, [realProgress, canEnter])
 
   useEffect(() => {
     if (displayProgress >= targetProgress) {
@@ -191,11 +184,9 @@ export function HackPreloader({ children }: HackPreloaderProps) {
   }, [displayProgress, targetProgress])
 
   useEffect(() => {
-    if (!canEnter || displayProgress < 100 || isExiting) {
+    if (!isExiting) {
       return
     }
-
-    setIsExiting(true)
 
     const timer = window.setTimeout(() => {
       setIsOverlayVisible(false)
@@ -204,7 +195,7 @@ export function HackPreloader({ children }: HackPreloaderProps) {
     return () => {
       window.clearTimeout(timer)
     }
-  }, [canEnter, displayProgress, isExiting])
+  }, [isExiting])
 
   useEffect(() => {
     if (!isOverlayVisible) {

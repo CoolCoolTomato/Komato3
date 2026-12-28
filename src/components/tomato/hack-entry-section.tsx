@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import type { CSSProperties, FC } from "react"
 
 type HackEntrySectionProps = {
   compactScrollSection?: boolean
@@ -48,7 +48,7 @@ function switchToHackMode() {
   window.location.reload()
 }
 
-export function HackEntrySection(_: HackEntrySectionProps) {
+export const HackEntrySection: FC<HackEntrySectionProps> = () => {
   const label = "Second Personality"
 
   return (

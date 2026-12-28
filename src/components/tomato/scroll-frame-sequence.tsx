@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 
 import { getCachedImage, preloadImage } from "@/lib/image-cache"
 
@@ -46,7 +46,7 @@ export function ScrollFrameSequence({
   const animationFrameRef = useRef<number | undefined>(undefined)
   const resizeObserverRef = useRef<ResizeObserver | undefined>(undefined)
 
-  const drawFrame = (frame: number) => {
+  const drawFrame = useCallback((frame: number) => {
     const canvas = canvasRef.current
     const root = rootRef.current
     const image = getCachedImage(getFrameSrc(frame))
@@ -82,7 +82,7 @@ export function ScrollFrameSequence({
     context.imageSmoothingEnabled = true
     context.imageSmoothingQuality = "high"
     context.drawImage(image, drawX, drawY, drawWidth, drawHeight)
-  }
+  }, [getFrameSrc])
 
   useEffect(() => {
     const root = rootRef.current
@@ -174,7 +174,7 @@ export function ScrollFrameSequence({
       }
     }
 
-  }, [frameCount, getFrameSrc, scrollRootRef])
+  }, [drawFrame, frameCount, scrollRootRef])
 
   useEffect(() => {
     let isMounted = true
@@ -194,7 +194,7 @@ export function ScrollFrameSequence({
 
         preloadImage(getFrameSrc(frame))
           .then(() => {
-            if (frame === frameRef.current) {
+            if (isMounted && frame === frameRef.current) {
               drawFrame(frame)
             }
           })
@@ -211,7 +211,7 @@ export function ScrollFrameSequence({
     return () => {
       isMounted = false
     }
-  }, [frameCount, getFrameSrc])
+  }, [drawFrame, frameCount, getFrameSrc])
 
   return (
     <div ref={rootRef} className={className}>

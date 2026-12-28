@@ -63,10 +63,9 @@ const products: ProductItem[] = [
 type ProductRowProps = {
   product: ProductItem
   index: number
-  total: number
 }
 
-function ProductRow({ product, index, total }: ProductRowProps) {
+function ProductRow({ product, index }: ProductRowProps) {
   const infoPanelRef = useRef<HTMLDivElement>(null)
   const isReversed = index % 2 === 1
   const transitionCount = Math.max(product.images.length - 1, 0)
@@ -155,7 +154,6 @@ export function SectionFive() {
             key={product.title}
             product={product}
             index={index}
-            total={products.length}
           />
         ))}
       </ProductRevealCanvas>
